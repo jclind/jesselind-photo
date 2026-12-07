@@ -8,6 +8,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { getAspectRatioFromPhoto } from '@/util/photoDimentionFns'
 import { getPhotoAlt } from '@/util/getPhotoAlt'
+import { photoLoader } from '@/lib/photoLoader'
 
 // Pack photos into rows, growing a row until it is short enough to keep.
 const calculatePhotosRows = (
@@ -125,6 +126,7 @@ const PhotoRows = ({
                   {photo.fullUrl && (
                     <Image
                       src={photo.fullUrl}
+                      loader={photoLoader(photo)}
                       alt={getPhotoAlt(photo)}
                       width={Math.round(w)}
                       height={Math.round(h)}

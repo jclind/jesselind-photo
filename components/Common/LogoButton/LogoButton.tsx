@@ -16,6 +16,7 @@ const LogoButton = () => {
     <Link href='/' className={styles.nav_logo} aria-label='Home'>
       <Image
         src='/images/logo.webp'
+        unoptimized
         alt='jesse lind photography logo'
         width={608}
         height={314}
