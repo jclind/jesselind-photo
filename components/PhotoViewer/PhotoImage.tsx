@@ -3,6 +3,7 @@ import Image from 'next/image'
 import styles from './PhotoViewer.module.scss'
 import { Photo } from '@/types/Photo'
 import { getPhotoAlt } from '@/util/getPhotoAlt'
+import { photoLoader } from '@/lib/photoLoader'
 
 interface PhotoImageProps {
   photo: Photo
@@ -75,6 +76,7 @@ const PhotoImage = ({ photo, onError }: PhotoImageProps) => {
         key={photoId}
         ref={revealRef}
         src={photo.fullUrl}
+        loader={photoLoader(photo)}
         alt={getPhotoAlt(photo)}
         width={photo.width}
         height={photo.height}

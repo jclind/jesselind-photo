@@ -10,6 +10,7 @@ import PhotoImage from './PhotoImage'
 import PhotoControls from './PhotoControls'
 import { usePhotoCollection } from '@/hooks/usePhotoCollection'
 import InfoDisplay from './InfoDisplay'
+import { photoLoader } from '@/lib/photoLoader'
 import { PhotoViewerFilterType } from '@/types/Photo'
 
 interface PageProps {
@@ -59,6 +60,7 @@ const PhotoViewerPage = ({ params, filter, path }: PageProps) => {
       if (!target?.fullUrl) continue
       const { props } = getImageProps({
         src: target.fullUrl,
+        loader: photoLoader(target),
         width: target.width,
         height: target.height,
         sizes: '100vw',

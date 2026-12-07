@@ -1,0 +1,107 @@
+{
+  "/images/home/1.webp": [
+    640,
+    1080,
+    1600,
+    2400
+  ],
+  "/images/home/2.webp": [
+    640,
+    1080,
+    1600,
+    2400
+  ],
+  "/images/home/3.webp": [
+    640,
+    1080,
+    1600,
+    2400
+  ],
+  "/images/home/4.webp": [
+    640,
+    1080,
+    1600
+  ],
+  "/images/home/5.webp": [
+    640,
+    1080
+  ],
+  "/images/home/6.webp": [
+    640,
+    1080,
+    1600,
+    2400
+  ],
+  "/images/home/7.webp": [
+    640,
+    1080,
+    1600,
+    2400
+  ],
+  "/images/home/8.webp": [
+    640,
+    1080,
+    1600,
+    2400
+  ],
+  "/images/home/9.webp": [
+    640,
+    1080,
+    1600,
+    2400
+  ],
+  "/images/collections/abstract.webp": [
+    640,
+    1080,
+    1600
+  ],
+  "/images/collections/animals.webp": [
+    640,
+    1080,
+    1600,
+    2400
+  ],
+  "/images/collections/architecture.webp": [
+    640,
+    1080,
+    1600
+  ],
+  "/images/collections/astronomy.webp": [
+    640,
+    1080
+  ],
+  "/images/collections/landscape.webp": [
+    640,
+    1080,
+    1600
+  ],
+  "/images/collections/nature.webp": [
+    640,
+    1080,
+    1600,
+    2400
+  ],
+  "/images/collections/people.webp": [
+    640,
+    1080
+  ],
+  "/images/collections/plane-and-machine.webp": [
+    640,
+    1080,
+    1600
+  ],
+  "/images/collections/seascape.webp": [
+    640,
+    1080,
+    1600
+  ],
+  "/images/collections/studio.webp": [
+    640,
+    1080
+  ],
+  "/images/collections/urban.webp": [
+    640,
+    1080,
+    1600
+  ]
+}

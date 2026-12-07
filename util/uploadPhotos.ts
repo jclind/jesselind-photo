@@ -23,6 +23,12 @@ import { Photo } from '@/types/Photo'
 import { getPhotoID } from '@/util/reSerializePhotos'
 import { generateBlurPlaceholder } from '@/util/generateBlurPlaceholder'
 
+// Object names are unique per photo and never rewritten with other bytes, so
+// browsers may keep them a year instead of revalidating every view (Storage's
+// default is `private, max-age=0`). Visitors load these files straight from
+// Firebase, not through Vercel's image optimizer.
+const UPLOAD_METADATA = { cacheControl: 'public, max-age=31536000, immutable' }
+
 export type PhotoUploadFields = {
   title: string
   category: string
@@ -179,7 +185,7 @@ export async function uploadPhoto(
   let fullUrl: string
   try {
     const fullRef = ref(storage, storagePath)
-    await uploadBytes(fullRef, file)
+    await uploadBytes(fullRef, file, UPLOAD_METADATA)
     uploadedRefs.push(fullRef)
     fullUrl = await getDownloadURL(fullRef)
   } catch (err) {
@@ -201,7 +207,7 @@ export async function uploadPhoto(
   let thumbUrl: string
   try {
     const thumbRef = ref(storage, thumbnailPath)
-    await uploadBytes(thumbRef, thumbBlob)
+    await uploadBytes(thumbRef, thumbBlob, UPLOAD_METADATA)
     uploadedRefs.push(thumbRef)
     thumbUrl = await getDownloadURL(thumbRef)
   } catch (err) {
