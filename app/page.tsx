@@ -14,6 +14,7 @@ export default function Home() {
       <div className={styles.content}>
         <Image
           src='/images/logo.webp'
+          unoptimized
           alt='Jesse Lind Photography Logo'
           className={styles.logo}
           width={608}

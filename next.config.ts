@@ -9,15 +9,15 @@ const IMMUTABLE = 'public, max-age=31536000, immutable'
 
 const nextConfig: NextConfig = {
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'firebasestorage.googleapis.com',
-      },
-    ],
-    // Firebase Storage URLs include per-upload tokens, so the source URL
-    // changes on re-upload — long TTL is safe and avoids re-transformations.
-    minimumCacheTTL: 31536000,
+    // Vercel's image optimizer is never used: its free tier ran out on
+    // 2026-12-07. lib/imageLoader.ts serves pre-built copies of the static
+    // photos, and Firebase photos choose between their own original and
+    // thumbnail (lib/photoLoader.ts). deviceSizes must match WIDTHS in
+    // scripts/resize-static-images.mjs.
+    loader: 'custom',
+    loaderFile: './lib/imageLoader.ts',
+    deviceSizes: [640, 1080, 1600, 2400],
+    imageSizes: [256],
   },
   async headers() {
     return [
