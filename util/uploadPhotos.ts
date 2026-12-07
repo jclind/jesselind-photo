@@ -222,14 +222,17 @@ export async function uploadPhoto(
     return fail('blur')
   }
 
-  let variants: PhotoVariant[]
+  // Optional: the site falls back to the thumbnail and original without
+  // them, and Safari can't encode WebP at all. A failure here leaves the
+  // field unset for "Generate Image Sizes" to fill in, instead of failing
+  // the upload. Any copies that did upload stay in uploadedRefs for cleanup.
+  let variants: PhotoVariant[] | undefined
   try {
     variants = await uploadVariants(docId, file, variantRef =>
       uploadedRefs.push(variantRef)
     )
   } catch (err) {
-    console.error(err)
-    return fail('variants')
+    console.warn('Skipping image sizes for this photo:', err)
   }
 
   let id: string
@@ -283,10 +286,12 @@ export async function uploadPhoto(
   // fields, and update has no such list. If this fails the photo is live
   // anyway and shows its thumbnail and original until "Generate image sizes"
   // in /admin/settings fills the field in.
-  try {
-    await updateDoc(photoRef, { variants })
-  } catch (err) {
-    console.warn(`Photo ${id} is live, but saving its variants failed:`, err)
+  if (variants) {
+    try {
+      await updateDoc(photoRef, { variants })
+    } catch (err) {
+      console.warn(`Photo ${id} is live, but saving its variants failed:`, err)
+    }
   }
 
   const status = { state: 'done' as const, id }

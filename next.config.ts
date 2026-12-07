@@ -12,12 +12,13 @@ const nextConfig: NextConfig = {
     // Vercel's image optimizer is never used: its free tier ran out on
     // 2026-12-07. lib/imageLoader.ts serves pre-built copies of the static
     // photos, and Firebase photos choose from their own compressed variants
-    // and original (lib/photoLoader.ts). deviceSizes must match WIDTHS in
-    // scripts/resize-static-images.mjs, and the 400 in imageSizes is the
-    // narrowest of VARIANT_WIDTHS in util/photoVariants.ts.
+    // and original (lib/photoLoader.ts). Every width in VARIANT_WIDTHS
+    // (util/photoVariants.ts) needs an entry here, or the srcset never offers
+    // that copy. The static loader serves the next copy up for a width
+    // scripts/resize-static-images.mjs doesn't make, like 1280.
     loader: 'custom',
     loaderFile: './lib/imageLoader.ts',
-    deviceSizes: [640, 1080, 1600, 2400],
+    deviceSizes: [640, 1080, 1280, 1600, 2400],
     imageSizes: [400],
   },
   async headers() {

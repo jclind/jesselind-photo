@@ -6,7 +6,8 @@ import { PhotoVariant } from '@/types/Photo'
 // thumbnail. 400 fits a desktop grid cell at 2x, 640 a phone grid cell at 3x,
 // 1280 the rows view and smaller screens. lib/photoLoader.ts picks the
 // smallest one at least as wide as the browser asks for, and the original
-// above that. Keep imageSizes/deviceSizes in next.config.ts in step.
+// above that. Each width here needs an entry in imageSizes or deviceSizes
+// in next.config.ts, or the srcset never offers it.
 export const VARIANT_WIDTHS = [400, 640, 1280]
 
 // Vercel's optimizer used 75. A little higher, because the posters showed
