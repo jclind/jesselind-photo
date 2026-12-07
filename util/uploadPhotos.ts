@@ -16,18 +16,14 @@ import {
   query,
   runTransaction,
   serverTimestamp,
+  updateDoc,
   where,
 } from 'firebase/firestore/lite'
 import { db, storage } from '@/lib/firebase'
-import { Photo } from '@/types/Photo'
+import { Photo, PhotoVariant } from '@/types/Photo'
 import { getPhotoID } from '@/util/reSerializePhotos'
 import { generateBlurPlaceholder } from '@/util/generateBlurPlaceholder'
-
-// Object names are unique per photo and never rewritten with other bytes, so
-// browsers may keep them a year instead of revalidating every view (Storage's
-// default is `private, max-age=0`). Visitors load these files straight from
-// Firebase, not through Vercel's image optimizer.
-const UPLOAD_METADATA = { cacheControl: 'public, max-age=31536000, immutable' }
+import { IMMUTABLE_METADATA, uploadVariants } from '@/util/photoVariants'
 
 export type PhotoUploadFields = {
   title: string
@@ -185,7 +181,10 @@ export async function uploadPhoto(
   let fullUrl: string
   try {
     const fullRef = ref(storage, storagePath)
-    await uploadBytes(fullRef, file, UPLOAD_METADATA)
+    // Object names are unique per photo and never rewritten with other
+    // bytes, so browsers may keep them a year (Storage's default is
+    // `private, max-age=0`). Visitors load them straight from Firebase.
+    await uploadBytes(fullRef, file, IMMUTABLE_METADATA)
     uploadedRefs.push(fullRef)
     fullUrl = await getDownloadURL(fullRef)
   } catch (err) {
@@ -207,7 +206,7 @@ export async function uploadPhoto(
   let thumbUrl: string
   try {
     const thumbRef = ref(storage, thumbnailPath)
-    await uploadBytes(thumbRef, thumbBlob, UPLOAD_METADATA)
+    await uploadBytes(thumbRef, thumbBlob, IMMUTABLE_METADATA)
     uploadedRefs.push(thumbRef)
     thumbUrl = await getDownloadURL(thumbRef)
   } catch (err) {
@@ -221,6 +220,16 @@ export async function uploadPhoto(
   } catch (err) {
     console.error(err)
     return fail('blur')
+  }
+
+  let variants: PhotoVariant[]
+  try {
+    variants = await uploadVariants(docId, file, variantRef =>
+      uploadedRefs.push(variantRef)
+    )
+  } catch (err) {
+    console.error(err)
+    return fail('variants')
   }
 
   let id: string
@@ -267,6 +276,17 @@ export async function uploadPhoto(
   } catch (err) {
     console.error(err)
     return fail('firestore')
+  }
+
+  // A separate update, not part of the create above: the Firestore rules from
+  // the 2026-05 security review let a new photo doc hold only a fixed list of
+  // fields, and update has no such list. If this fails the photo is live
+  // anyway and shows its thumbnail and original until "Generate image sizes"
+  // in /admin/settings fills the field in.
+  try {
+    await updateDoc(photoRef, { variants })
+  } catch (err) {
+    console.warn(`Photo ${id} is live, but saving its variants failed:`, err)
   }
 
   const status = { state: 'done' as const, id }
