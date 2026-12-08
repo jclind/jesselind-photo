@@ -30,6 +30,8 @@ export type PhotoVariant = {
 export type PhotoRowsType = {
   rowPhotos: Photo[]
   height: number
+  // False only for a last row whose photos stop short of the right edge.
+  fillsWidth: boolean
 }
 
 export type PhotoViewerFilterType = {
