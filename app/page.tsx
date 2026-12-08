@@ -10,6 +10,7 @@ export const metadata = {
 export default function Home() {
   return (
     <div className={styles.hero}>
+      <h1 className='visually-hidden'>Jesse Lind Photography</h1>
       <JsonLd data={buildSiteAndPersonLd()} />
       <div className={styles.content}>
         <Image
