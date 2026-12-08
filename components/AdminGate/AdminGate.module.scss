@@ -33,5 +33,11 @@
       font-size: $fs-xs;
       // color: $secondary-text;
     }
+    .message {
+      margin-top: $gap-small;
+      max-width: 280px;
+      font-size: $fs-xs;
+      text-align: center;
+    }
   }
 }

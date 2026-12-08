@@ -7,6 +7,7 @@ import {
   signOut,
   type User,
 } from 'firebase/auth'
+import { FirebaseError } from 'firebase/app'
 import { auth } from '@/lib/firebase'
 import styles from './AdminGate.module.scss'
 
@@ -16,6 +17,31 @@ type AuthStatus =
   | 'unauthorized'
   | 'authorized'
   | 'error'
+
+// Firebase answers a wrong password and an unknown email the same way, so
+// one message covers both. Anything unlisted shows its code.
+const loginErrorMessage = (err: unknown): string => {
+  const code = err instanceof FirebaseError ? err.code : ''
+  switch (code) {
+    case 'auth/invalid-credential':
+    case 'auth/invalid-login-credentials':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'Wrong email or password.'
+    case 'auth/invalid-email':
+      return "That isn't a valid email address."
+    case 'auth/too-many-requests':
+      return 'Too many tries. Wait a few minutes, or reset the password in the Firebase console.'
+    case 'auth/user-disabled':
+      return 'This account is turned off in the Firebase console.'
+    case 'auth/network-request-failed':
+      return "Couldn't reach Firebase. Check the connection and try again."
+  }
+  if (code.includes('referer') || code.includes('api-key')) {
+    return "The Firebase key doesn't allow this site's address. Add it to the key's website list in Google Cloud Console."
+  }
+  return code ? `Login failed (${code}).` : 'Login failed.'
+}
 
 export const logout = () => {
   signOut(auth)
@@ -53,8 +79,8 @@ const AdminGate = ({ children }: { children: React.ReactNode }) => {
     setSubmitting(true)
     try {
       await signInWithEmailAndPassword(auth, email, password)
-    } catch {
-      setError('Login failed')
+    } catch (err) {
+      setError(loginErrorMessage(err))
     } finally {
       setSubmitting(false)
     }
@@ -102,7 +128,7 @@ const AdminGate = ({ children }: { children: React.ReactNode }) => {
         <button onClick={handleLogin} disabled={!canSubmit}>
           {submitting ? 'Logging in…' : 'Login'}
         </button>
-        <div role='alert' aria-live='polite'>
+        <div role='alert' aria-live='polite' className={styles.message}>
           {error && <p>{error}</p>}
           {status === 'unauthorized' && (
             <p>
