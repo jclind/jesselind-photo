@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import LogoButton from '@/components/Common/LogoButton'
 import styles from './Navbar.module.scss'
 import { usePathname } from 'next/navigation'
 
@@ -60,6 +61,7 @@ const Navbar = () => {
 
   return (
     <header>
+      <LogoButton />
       <button
         ref={hamburgerRef}
         className={styles.hamburger}

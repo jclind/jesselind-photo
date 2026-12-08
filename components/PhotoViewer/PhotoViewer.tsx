@@ -119,6 +119,9 @@ const PhotoViewerPage = ({ params, filter, path }: PageProps) => {
 
   return (
     <div className={styles.SinglePhoto}>
+      <h1 className='visually-hidden'>
+        {photo?.title?.trim() || `Photo ${photo?.id ?? photoID}`}
+      </h1>
       <div className={styles.content}>
         <div className={styles.inner} id='photoContainer'>
           <PhotoLoader
