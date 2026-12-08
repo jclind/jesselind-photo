@@ -30,6 +30,7 @@ const calculatePhotosRows = (
       photoRows.push({
         rowPhotos: [photo],
         height: rowHeight > MAX_ROW_HEIGHT ? PREFERRED_ROW_HEIGHT : rowHeight,
+        fillsWidth: rowHeight <= MAX_ROW_HEIGHT,
       })
     } else {
       const newRowPhotos = [...photoRows[currRowIndex].rowPhotos, photo]
@@ -42,6 +43,7 @@ const calculatePhotosRows = (
       photoRows[currRowIndex] = {
         rowPhotos: newRowPhotos,
         height: rowHeight,
+        fillsWidth: true,
       }
     }
 
@@ -74,7 +76,9 @@ const subscribeToViewport = (onChange: () => void) => {
     window.removeEventListener('resize', onResize)
   }
 }
-const getViewportSnapshot = () => `${window.innerWidth}x${window.innerHeight}`
+// clientWidth leaves out a classic scrollbar, which innerWidth counts.
+const getViewportSnapshot = () =>
+  `${document.documentElement.clientWidth}x${window.innerHeight}`
 const getServerViewportSnapshot = () => null
 
 const PhotoRows = ({
@@ -101,21 +105,29 @@ const PhotoRows = ({
   return (
     <div className={styles.photos_row}>
       {formattedPhotos.map((row, index) => {
+        // Whole-pixel rows, so each row starts where the last one ended. A
+        // fractional row taller than its rounded images let the white page
+        // show through as a hairline between rows.
+        const h = Math.round(row.height)
         return (
-          <div
-            className={styles.row}
-            style={{ height: row.height }}
-            key={index}
-          >
+          <div className={styles.row} style={{ height: h }} key={index}>
             {row.rowPhotos.map(photo => {
               const r = getAspectRatioFromPhoto(photo)
-              const h = row.height
               const w = h * r
 
               return (
                 <Link
                   href={createFullImagePath(photo)}
                   key={photo.id}
+                  className={styles.cell}
+                  // In a full row, flexbox splits the exact row width in
+                  // proportion to each photo's width. Summing rounded widths
+                  // left a 1px gap at the right edge on some rows. The grow
+                  // factor is w, not r: grow factors summing under 1 (one
+                  // portrait photo on a phone) fill only part of the row.
+                  style={
+                    row.fillsWidth ? { flex: `${w} 1 0` } : { width: w }
+                  }
                   onMouseEnter={() => {
                     if (photo.fullUrl) {
                       const img = new window.Image()
@@ -129,7 +141,7 @@ const PhotoRows = ({
                       loader={photoLoader(photo)}
                       alt={getPhotoAlt(photo)}
                       width={Math.round(w)}
-                      height={Math.round(h)}
+                      height={h}
                       // The row packing already knows the rendered width.
                       sizes={`${Math.ceil(w)}px`}
                     />
