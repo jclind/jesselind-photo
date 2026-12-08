@@ -540,7 +540,7 @@ export default function AddPhoto() {
       }
       if (file.size > MAX_FILE_MB * 1024 * 1024) {
         rejected.push(
-          `${file.name}: too large (${(file.size / 1024 / 1024).toFixed(1)} MB, max ${MAX_FILE_MB} MB)`
+          `${file.name}: too large (${(file.size / 1024 / 1024).toFixed(1)} MB, max ${MAX_FILE_MB} MB). Export a smaller copy.`
         )
         continue
       }
