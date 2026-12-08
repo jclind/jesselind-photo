@@ -2,7 +2,10 @@ import React, { useRef, useState } from 'react'
 import styles from './page.module.scss'
 import { ImageUp } from 'lucide-react'
 
-export const MAX_FILE_MB = 20
+// The site serves the uploaded file itself to any screen wider than the
+// biggest compressed copy (lib/photoLoader.ts), so a camera-sized original
+// would be downloaded whole. Export a web-sized copy instead.
+export const MAX_FILE_MB = 3
 export const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
 type DropZoneProps = {
