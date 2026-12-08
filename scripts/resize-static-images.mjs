@@ -10,7 +10,8 @@
 // keep their names when a source changes, so replacing a live photo needs a
 // new filename, the same as the project posters.
 //
-// The widths match deviceSizes in next.config.ts. A width at or above the
+// These are the deviceSizes in next.config.ts, less 1280, which only the
+// Firebase photo copies need; the loader serves 1600 for it. A width at or above the
 // source's own width is skipped: the loader serves the original for those.
 import fs from 'node:fs'
 import path from 'node:path'

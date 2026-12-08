@@ -130,7 +130,8 @@ const PhotoRows = ({
                       alt={getPhotoAlt(photo)}
                       width={Math.round(w)}
                       height={Math.round(h)}
-                      sizes='(max-width: 768px) 100vw, 60vw'
+                      // The row packing already knows the rendered width.
+                      sizes={`${Math.ceil(w)}px`}
                     />
                   )}
                 </Link>
