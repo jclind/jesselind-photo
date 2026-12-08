@@ -16,6 +16,15 @@ export interface Photo {
   width: number
   sequenceNumber: number
   blurDataURL?: string
+  // Compressed copies, narrowest first (util/photoVariants.ts). An empty
+  // array means the original is narrower than every variant width; a missing
+  // field means the photo hasn't been processed yet.
+  variants?: PhotoVariant[]
+}
+
+export type PhotoVariant = {
+  width: number
+  url: string
 }
 
 export type PhotoRowsType = {
