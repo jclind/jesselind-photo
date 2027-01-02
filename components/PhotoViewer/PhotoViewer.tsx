@@ -127,6 +127,7 @@ const PhotoViewerPage = ({ params, filter, path }: PageProps) => {
           <PhotoLoader
             showLoader={showLoader}
             error={error ?? (imageFailed ? 'image-failed' : null)}
+            path={path}
           />
           {photo && !imageFailed && (
             <PhotoImage photo={photo} onError={setFailedPhotoID} />
